@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مار پنج‌نفره</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{--bg:#f4f6fb;--panel:#ffffff;--text:#1b2233;--muted:#5d6985;--accent:#3b82f6;--grid:#dfe5f1;--border:#d3dbea;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151f;--panel:#1a2232;--text:#eef2fb;--muted:#9aa7c3;--accent:#5b9bff;--grid:#1c2538;--border:#2b3650;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10151f;--panel:#1a2232;--text:#eef2fb;--muted:#9aa7c3;--accent:#5b9bff;--grid:#1c2538;--border:#2b3650;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#lobby{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;background:var(--bg);z-index:5;overflow:auto}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:20px;width:min(92vw,360px);display:flex;flex-direction:column;gap:10px;box-sizing:border-box}
+h1{margin:0;font-size:22px;text-align:center}
+p{margin:0;color:var(--muted);font-size:13px;text-align:center;line-height:1.7}
+input{font:inherit;padding:11px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);text-align:center;width:100%;box-sizing:border-box}
+#code{letter-spacing:6px;text-transform:uppercase;direction:ltr;font-weight:700}
+button{font:inherit;font-weight:700;padding:12px;border:0;border-radius:10px;background:var(--accent);color:#fff;cursor:pointer}
+button.alt{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+#msg{color:#e5484d;min-height:18px;font-size:13px;text-align:center}
+#hud{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:8px;right:8px;display:none;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:3;font-size:13px}
+.box{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:8px 12px;opacity:.92}
+#lb div{display:flex;gap:6px;align-items:center;margin:2px 0}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+#ct{direction:ltr;font-weight:800;letter-spacing:3px;font-size:18px}
+#joy{position:fixed;left:calc(18px + env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 22px);width:120px;height:120px;border-radius:50%;background:rgba(127,140,170,.22);border:2px solid rgba(127,140,170,.5);display:none;z-index:4;touch-action:none}
+#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#bst{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 30px);width:84px;height:84px;border-radius:50%;background:#f59e0b;color:#fff;font-size:34px;display:none;align-items:center;justify-content:center;z-index:4;touch-action:none;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+body.playing.touch #joy{display:block}body.playing.touch #bst{display:flex}
+#mm{width:110px;height:110px;border-radius:10px;border:1px solid var(--border);background:var(--panel);opacity:.9;margin-top:8px;display:block}
+#hud>div:first-child{display:flex;flex-direction:column;align-items:flex-start}
+#dead{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);z-index:6}
+#rot{position:fixed;inset:0;background:var(--bg);color:var(--text);z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:18px;font-weight:700;text-align:center;padding:20px}
+@media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
+#skins{display:flex;gap:6px;justify-content:center;direction:ltr}
+.sk{border:2px solid transparent;border-radius:10px;padding:3px;background:var(--bg);cursor:pointer;line-height:0}
+.sk.on{border-color:var(--accent)}
+.sk canvas{position:static;width:46px;height:28px}
+#rk{white-space:pre-line}
+@media (max-height:520px){
+#hud{font-size:11px}.box{padding:5px 8px}#ct{font-size:14px}#mm{width:80px;height:80px}
+#lobby{padding:8px;gap:6px;justify-content:flex-start}.card{padding:10px;gap:6px}h1{font-size:17px}#lobby p{font-size:11px;line-height:1.4}input,button{padding:7px}
+#joy{width:104px;height:104px}#knob{left:27px;top:27px}#bst{width:72px;height:72px;font-size:28px}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud">
+  <div><div class="box"><div>کد بازی (به بقیه بده)</div><div id="ct"></div><div id="cnt"></div></div><div class="box" id="rk" style="margin-top:8px;font-weight:800"></div><canvas id="mm" width="110" height="110" style="position:static"></canvas></div>
+  <div class="box" id="lb"></div>
+</div>
+<div id="joy"><div id="knob"></div></div><div id="bst">⚡</div>
+<div id="rot"><div style="font-size:48px">📱↻</div>گوشی رو افقی بگیر</div>
+<div id="dead"><div class="card"><h1>💥 باختی!</h1><p>امتیازت <b id="ds">0</b> بود و روی زمین ریخت؛ بقیه می‌تونن بخورنش.<br>🏆 رکورد تو: <b id="dr">0</b></p><button id="again">دوباره بازی</button></div></div>
+<div id="lobby">
+  <div class="card">
+    <h1>🐍 مار پنج‌نفره</h1>
+    <p>بخور و بزرگ شو! اگه سرت به دیوار یا بدن بقیه بخوره می‌میری و امتیازت روی زمین می‌ریزه تا بقیه بخورنش. سرعت گرفتن هر ۲ ثانیه ۱ امتیاز خرج داره. روی موبایل: جوی‌استیک پایین چپ و دکمه ⚡ برای سرعت. روی کامپیوتر: ماوس (کلیک = سرعت) یا فلش‌ها/WASD و Space.</p>
+    <input id="name" maxlength="12" placeholder="اسمت">
+    <p>اسکینت رو انتخاب کن:</p><div id="skins"></div><div id="rec" style="text-align:center;font-weight:700;font-size:13px"></div>
+    <button id="host">ساخت بازی (هاست)</button>
+    <input id="code" maxlength="4" placeholder="کد">
+    <button id="join" class="alt">ورود با کد</button>
+    <div id="msg"></div>
+  </div>
+</div>
+<script>
+(function(){
+// ---- P2P layer (PeerJS) : replaces the Claude "room" API with the same calls: peers/on/emit/presence ----
+var p2pErr="";
+var ICE=[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:global.stun.twilio.com:3478"},
+ {urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},
+ {urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"}];
+function P2P(host,c){return new Promise(function(res,rej){
+  p2pErr="";
+  if(!window.Peer){p2pErr="کتابخونه PeerJS لود نشد؛ اینترنت رو چک کن";return rej()}
+  var pres={},hand={},sentJ={},conns=[],hostConn=null,myId="",done=false;
+  var opt={config:{iceServers:ICE}};
+  var peer=host?new Peer("snkparty-"+c,opt):new Peer(opt);
+  function merge(o,p){for(var k in p){if(p[k]===null)delete o[k];else o[k]=p[k]}}
+  function bcast(m,except){conns.forEach(function(cn){if(cn!==except&&cn.open)try{cn.send(m)}catch(e){}})}
+  function deliver(t,d,from){(hand[t]||[]).slice().forEach(function(f){try{f({topic:t,data:d,peer:from,isMe:false,kind:"viewer",guest:false})}catch(e){}})}
+  var api={
+    peers:function(){return Object.keys(pres).map(function(id){return{peer:id,isMe:id===myId,sameTab:id===myId,kind:"viewer",guest:false,presence:pres[id]}})},
+    on:function(t,f){(hand[t]=hand[t]||[]).push(f);return function(){hand[t]=(hand[t]||[]).filter(function(x){return x!==f})}},
+    emit:function(t,d){
+      if(host)bcast({t:"emit",topic:t,data:d,from:myId});
+      else if(hostConn&&hostConn.open)try{hostConn.send({t:"emit",topic:t,data:d})}catch(e){}
+      return Promise.resolve()},
+    presence:function(patch){
+      merge(pres[myId]=pres[myId]||{},patch);
+      var diff={},any=false;
+      for(var k in patch){var j=JSON.stringify(patch[k]);if(sentJ[k]!==j){sentJ[k]=j;diff[k]=patch[k];any=true}}
+      if(!any)return Promise.resolve();
+      if(host)bcast({t:"pres",id:myId,patch:diff});
+      else if(hostConn&&hostConn.open)try{hostConn.send({t:"pres",patch:diff})}catch(e){}
+      return Promise.resolve()},
+    connected:function(){return host?true:!!(hostConn&&hostConn.open)}
+  };
+  function fail(msg){if(done)return;p2pErr=msg;try{peer.destroy()}catch(e){}rej()}
+  peer.on("error",function(e){
+    if(done)return;
+    if(e.type==="peer-unavailable")fail("بازی‌ای با این کد پیدا نشد");
+    else if(e.type==="unavailable-id")fail("این کد الان فعاله؛ دوباره بزن");
+    else fail("خطای اتصال ("+e.type+")")});
+  peer.on("open",function(id){
+    myId=id;pres[myId]={};
+    if(host){done=true;res(api);return}
+    var to=setTimeout(function(){fail("بازی‌ای با این کد پیدا نشد")},9000);
+    hostConn=peer.connect("snkparty-"+c,{serialization:"json",reliable:true});
+    hostConn.on("data",function(m){
+      if(!m)return;
+      if(m.t==="snap"){for(var id2 in m.peers)if(id2!==myId)pres[id2]=m.peers[id2];if(!done){clearTimeout(to);done=true;res(api)}}
+      else if(m.t==="pres"){if(m.id!==myId)merge(pres[m.id]=pres[m.id]||{},m.patch)}
+      else if(m.t==="leave"){delete pres[m.id]}
+      else if(m.t==="emit"){deliver(m.topic,m.data,m.from)}
+      else if(m.t==="full"){clearTimeout(to);fail("بازی پره (حداکثر ۵ نفر)")}});
+    hostConn.on("close",function(){for(var k in pres)if(k!==myId)delete pres[k]});
+  });
+  if(host)peer.on("connection",function(cn){
+    function drop(){var i=conns.indexOf(cn);if(i<0)return;conns.splice(i,1);delete pres[cn.peer];bcast({t:"leave",id:cn.peer})}
+    cn.on("open",function(){
+      if(conns.length>=4){try{cn.send({t:"full"})}catch(e){}setTimeout(function(){cn.close()},400);return}
+      conns.push(cn);cn.send({t:"snap",peers:pres});
+    });
+    cn.on("data",function(m){
+      if(!m||conns.indexOf(cn)<0)return;
+      if(m.t==="pres"){merge(pres[cn.peer]=pres[cn.peer]||{},m.patch);bcast({t:"pres",id:cn.peer,patch:m.patch},cn)}
+      else if(m.t==="emit"){deliver(m.topic,m.data,cn.peer);bcast({t:"emit",topic:m.topic,data:m.data,from:cn.peer},cn)}});
+    cn.on("close",drop);cn.on("error",drop);
+  });
+  addEventListener("pagehide",function(){try{peer.destroy()}catch(e){}});
+})}
+
+var W=3200,H=3200,COLORS=["#ef4444","#3b82f6","#22c55e","#f59e0b","#a855f7"];
+var cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+var $=function(i){return document.getElementById(i)};
+var SK=[
+ {d:"#f97316",f:function(t){return "hsl("+(4+t*42)+",92%,52%)"}},
+ {d:"#22d3ee",f:function(t){return "hsl("+(190+t*50)+",88%,56%)"}},
+ {d:"#22c55e",f:function(t){return "hsl("+(95+t*45)+",62%,"+(38+t*8)+"%)"}},
+ {d:"#facc15",f:function(t){return "hsl("+(42+t*8)+",96%,"+(48+t*22)+"%)"}},
+ {d:"#d946ef",f:function(t){return "hsl("+(275+t*85)+",86%,"+(58+t*4)+"%)"}}];
+var skinSel=0,best=0,prevBest=0;
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+best=parseInt(ls("snk_best"),10)||0;skinSel=Math.min(4,parseInt(ls("snk_skin"),10)||0);
+if(ls("snk_name"))$("name").value=ls("snk_name");
+$("rec").textContent="🏆 رکورد تو: "+best;
+(function(){var box=$("skins");SK.forEach(function(sk,i){
+  var d=document.createElement("div");d.className="sk"+(i===skinSel?" on":"");
+  var c=document.createElement("canvas");c.width=92;c.height=56;var g=c.getContext("2d");
+  for(var j=0;j<6;j++){g.fillStyle=sk.f(1-j/5);g.beginPath();g.arc(12+j*13,28,j===5?13:11,0,6.29);g.fill()}
+  g.fillStyle="#fff";g.beginPath();g.arc(80,22,4,0,6.29);g.arc(80,34,4,0,6.29);g.fill();
+  g.fillStyle="#111";g.beginPath();g.arc(81,22,2,0,6.29);g.arc(81,34,2,0,6.29);g.fill();
+  d.appendChild(c);d.onclick=function(){skinSel=i;ls("snk_skin",String(i));[].forEach.call(box.children,function(x,k){x.className="sk"+(k===i?" on":"")})};
+  box.appendChild(d)})})();
+function saveBest(){ls("snk_best",String(best))}
+addEventListener("visibilitychange",saveBest);addEventListener("pagehide",saveBest);
+var room=null,code="",isHost=false,playing=false,myColor=0,myName="";
+var path=[],score=0,angle=0,tgt=0,boost=false,food=[],fid=1,eaten={},remote={},lastSend=0,hostSeen=0,joinT=0;
+var vw=0,vh=0,dpr=1,dead=false,spawnT=0,boostAcc=0;
+
+function resize(){dpr=window.devicePixelRatio||1;vw=innerWidth;vh=innerHeight;cv.width=vw*dpr;cv.height=vh*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener("resize",resize);resize();
+
+function msg(t){$("msg").textContent=t||""}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function genCode(){var c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",s="";for(var i=0;i<4;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
+
+function others(){
+  if(!room)return[];
+  return room.peers().filter(function(p){return !p.isMe&&p.kind==="viewer"&&p.presence&&p.presence.code===code});
+}
+function usedColors(){var u={};others().forEach(function(p){u[p.presence.c]=1});return u}
+
+async function enter(host){
+  myName=($("name").value||"").trim()||"بازیکن";ls("snk_name",myName);
+  var c=host?genCode():($("code").value||"").trim().toUpperCase();
+  if(!host&&c.length!==4){msg("کد ۴ حرفیه");return}
+  msg("در حال اتصال…");
+  try{room=await P2P(host,c)}catch(e){room=null}
+  if(!room){msg(p2pErr||"اتصال ممکن نیست");return}
+  code=c;isHost=host;
+  room.on("eat",function(m){
+    if(!isHost||!m.data||m.data.code!==code)return;
+    removeFood(m.data.id,false);
+  });
+  room.on("drop",function(m){
+    if(!isHost||!m.data||m.data.code!==code||!Array.isArray(m.data.items))return;
+    applyDrop(m.data.items);
+  });
+  if(host){start();return}
+  // joiner: wait for the host to be visible
+  var t0=Date.now();
+  (function wait(){
+    var o=others(),h=o.filter(function(p){return p.presence.host});
+    if(h.length){
+      if(o.length>=5){msg("بازی پره (حداکثر ۵ نفر)");room=null;return}
+      start();return;
+    }
+    if(Date.now()-t0>5000){
+      room.presence({code:null,host:null,p:null,f:null});
+      msg("بازی‌ای با این کد پیدا نشد");return;
+    }
+    // announce nothing yet; just poll
+    setTimeout(wait,300);
+  })();
+}
+
+function spawn(){
+  var sx=rnd(300,W-300),sy=rnd(300,H-300);
+  angle=tgt=rnd(0,6.28);path=[];
+  for(var i=0;i<30;i++)path.push([sx-Math.cos(angle)*i*6,sy-Math.sin(angle)*i*6]);
+  score=0;dead=false;prevBest=best;spawnT=performance.now();boostAcc=0;$("dead").style.display="none";
+}
+function start(){
+  myColor=skinSel;try{screen.orientation.lock("landscape").catch(function(){})}catch(e){}
+  spawn();
+  if(isHost){food=[];for(var k=0;k<100;k++)food.push([fid++,rnd(40,W-40),rnd(40,H-40)])}
+  playing=true;
+  $("lobby").style.display="none";document.body.classList.add("playing");$("hud").style.display="flex";$("ct").textContent=code;
+  send(true);last=performance.now();requestAnimationFrame(loop);
+}
+
+function flatFood(){var a=[];food.forEach(function(f){a.push(f[0],Math.round(f[1]),Math.round(f[2]))});return a}
+function removeFood(id,mine){
+  for(var i=0;i<food.length;i++)if(food[i][0]===id){
+    food.splice(i,1);if(food.length<100)food.push([fid++,rnd(40,W-40),rnd(40,H-40)]);
+    room.presence({f:flatFood()});return true}
+  return false;
+}
+function addFood(x,y,v){while(fid%3!==v-1)fid++;food.push([fid++,x,y])}
+function applyDrop(items){
+  items.slice(0,40).forEach(function(q){var x=+q[0],y=+q[1],v=+q[2];if(x>=0&&x<=W&&y>=0&&y<=H&&v>=1&&v<=3)addFood(x,y,v)});
+  while(food.length>150)food.shift();
+  room.presence({f:flatFood()});
+}
+function dropFood(items){if(isHost)applyDrop(items);else room.emit("drop",{code:code,items:items})}
+function die(){
+  if(dead)return;dead=true;
+  var n=Math.min(30,Math.ceil(score/3)),items=[];
+  for(var i=0;i<n&&score>0;i++){
+    var q=path[Math.floor(i*path.length/n)];
+    var v=Math.max(1,Math.min(3,Math.ceil(score/n)));
+    items.push([Math.round(Math.max(30,Math.min(W-30,q[0]+rnd(-16,16)))),Math.round(Math.max(30,Math.min(H-30,q[1]+rnd(-16,16)))),v]);
+  }
+  if(items.length)dropFood(items);
+  $("ds").textContent=score;if(score>best)best=score;$("dr").textContent=best+(best>prevBest?" 🎉 رکورد جدید!":"");saveBest();score=0;boost=false;
+  $("dead").style.display="flex";send(true);
+}
+function send(force){
+  if(!room)return;
+  var now=performance.now();if(!force&&now-lastSend<60)return;lastSend=now;
+  var p=[],n=0;
+  for(var i=0;i<path.length&&n<70;i+=3,n++)p.push(Math.round(path[i][0]),Math.round(path[i][1]));
+  var patch={code:code,name:myName,c:myColor,b:best,s:dead?0:score,p:dead?[]:p};
+  if(isHost){patch.host=true;patch.f=flatFood()}
+  room.presence(patch);
+}
+
+function hostFood(){
+  if(isHost)return food;
+  var h=others().filter(function(p){return p.presence.host})[0];
+  if(!h||!h.presence.f)return[];
+  var f=h.presence.f,out=[];
+  for(var i=0;i<f.length;i+=3)out.push([f[i],f[i+1],f[i+2]]);
+  return out;
+}
+
+var touch=matchMedia("(pointer:coarse)").matches;if(touch)document.body.classList.add("touch");
+function pointer(e){if(e.pointerType==="touch")return;tgt=Math.atan2(e.clientY-vh/2,e.clientX-vw/2)}
+cv.addEventListener("pointermove",pointer);
+cv.addEventListener("pointerdown",function(e){if(e.pointerType==="touch")return;pointer(e);boost=true});
+addEventListener("pointerup",function(e){if(e.pointerType!=="touch")boost=false});
+var joy=$("joy"),knob=$("knob"),joyId=null;
+function joyMove(e){var r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+60),dy=e.clientY-(r.top+60),m=Math.hypot(dx,dy);
+  if(m>6)tgt=Math.atan2(dy,dx);var k=Math.min(m,45)/(m||1);knob.style.transform="translate("+dx*k+"px,"+dy*k+"px)"}
+joy.addEventListener("pointerdown",function(e){joyId=e.pointerId;joy.setPointerCapture(e.pointerId);joyMove(e)});
+joy.addEventListener("pointermove",function(e){if(e.pointerId===joyId)joyMove(e)});
+function joyEnd(e){if(e.pointerId===joyId){joyId=null;knob.style.transform=""}}
+joy.addEventListener("pointerup",joyEnd);joy.addEventListener("pointercancel",joyEnd);
+var bst=$("bst");
+bst.addEventListener("pointerdown",function(e){boost=true;bst.setPointerCapture(e.pointerId)});
+bst.addEventListener("pointerup",function(){boost=false});bst.addEventListener("pointercancel",function(){boost=false});
+var keys={};
+addEventListener("keydown",function(e){keys[e.key]=1;if(e.key===" ")boost=true;kb()});
+addEventListener("keyup",function(e){keys[e.key]=0;if(e.key===" ")boost=false;kb()});
+function kb(){var x=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),y=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);if(x||y)tgt=Math.atan2(y,x)}
+
+var last=0;
+function loop(now){
+  if(!playing)return;
+  var dt=Math.min(2.5,(now-last)/16.67);last=now;
+  if(dead){send(false);draw(hostFood());hud();requestAnimationFrame(loop);return}
+  // steer
+  var d=tgt-angle;while(d>Math.PI)d-=6.2832;while(d<-Math.PI)d+=6.2832;
+  var maxT=0.075*dt;angle+=Math.max(-maxT,Math.min(maxT,d));
+  var bo=boost&&score>0,sp=(bo?5.2:3.2)*dt,h=path[0];
+  var nx=h[0]+Math.cos(angle)*sp,ny=h[1]+Math.sin(angle)*sp;
+  if(nx<20||nx>W-20||ny<20||ny>H-20){die();requestAnimationFrame(loop);return}
+  if(now-spawnT>1500){
+    var hr=sz(score)/2,os=others();
+    for(var oi=0;oi<os.length;oi++){
+      var pr=os[oi].presence,op=pr.p;if(!op||op.length<8)continue;
+      var rr=(sz(pr.s||0)/2+hr)*0.65;
+      for(var j=4;j<op.length;j+=2)if(Math.hypot(op[j]-nx,op[j+1]-ny)<rr){die();requestAnimationFrame(loop);return}
+    }
+  }
+  if(bo){boostAcc+=dt*16.67;if(boostAcc>=2000){boostAcc-=2000;score--;var tl=path[path.length-1];dropFood([[Math.round(tl[0]),Math.round(tl[1]),1]])}}
+  path[0]=[nx,ny];
+  if(Math.hypot(nx-path[1][0],ny-path[1][1])>=6)path.unshift([nx,ny]);
+  var maxPts=30+score*2;while(path.length>maxPts)path.pop();
+  // eat
+  var fl=hostFood(),hx=path[0][0],hy=path[0][1];
+  for(var i=0;i<fl.length;i++){
+    var f=fl[i];if(eaten[f[0]])continue;
+    if(Math.hypot(f[1]-hx,f[2]-hy)<26){
+      eaten[f[0]]=1;score+=1+f[0]%3;
+      if(isHost)removeFood(f[0],true);else room.emit("eat",{code:code,id:f[0]});
+    }
+  }
+  if(score>best)best=score;
+  send(false);
+  draw(fl);h
